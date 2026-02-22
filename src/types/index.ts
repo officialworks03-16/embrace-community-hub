@@ -14,9 +14,3 @@ export interface Event {
   venue: string;
   capacity: number;
 }
-
-export interface Registration {
-  regId: string;
-  studentUsername: string;
-  eventId: number;
-}
