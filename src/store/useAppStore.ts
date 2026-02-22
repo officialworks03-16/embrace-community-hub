@@ -1,10 +1,11 @@
 import { create } from "zustand";
-import { User, Event } from "@/types";
+import { User, Event, Registration } from "@/types";
 
 interface AppState {
   users: User[];
   currentUser: User | null;
   events: Event[];
+  registrations: Registration[];
   nextEventId: number;
   registerStudent: (username: string, password: string) => boolean;
   login: (username: string, password: string) => User | null;
@@ -13,6 +14,9 @@ interface AppState {
   createEvent: (name: string, date: string, venue: string, capacity: number) => void;
   updateEvent: (id: number, name: string, date: string, venue: string, capacity: number) => void;
   deleteEvent: (id: number) => void;
+  registerForEvent: (eventId: number) => string | null;
+  getEventRegistrations: (eventId: number) => Registration[];
+  getUserRegistrations: () => Registration[];
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -27,6 +31,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     { id: 3, name: "Workshop: AI Basics", date: "2026-03-25", venue: "Room 101", capacity: 50 },
   ],
   nextEventId: 4,
+  registrations: [],
 
   registerStudent: (username, password) => {
     const exists = get().users.some((u) => u.username === username);
@@ -72,5 +77,32 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   deleteEvent: (id) => {
     set((s) => ({ events: s.events.filter((e) => e.id !== id) }));
+  },
+
+  registerForEvent: (eventId) => {
+    const cur = get().currentUser;
+    if (!cur) return null;
+    const already = get().registrations.some(
+      (r) => r.studentId === cur.id && r.eventId === eventId
+    );
+    if (already) return null;
+    const regId = "REG" + (1000 + get().registrations.length + 1);
+    set((s) => ({
+      registrations: [
+        ...s.registrations,
+        { regId, studentName: cur.username, studentId: cur.id, eventId },
+      ],
+    }));
+    return regId;
+  },
+
+  getEventRegistrations: (eventId) => {
+    return get().registrations.filter((r) => r.eventId === eventId);
+  },
+
+  getUserRegistrations: () => {
+    const cur = get().currentUser;
+    if (!cur) return [];
+    return get().registrations.filter((r) => r.studentId === cur.id);
   },
 }));
