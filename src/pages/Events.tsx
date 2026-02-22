@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, MapPin, CalendarDays, Users, Ticket, CheckCircle } from "lucide-react";
+import { Plus, Pencil, Trash2, MapPin, CalendarDays, Users } from "lucide-react";
 import { toast } from "sonner";
 
 const Events = () => {
@@ -15,8 +15,7 @@ const Events = () => {
   const createEvent = useAppStore((s) => s.createEvent);
   const updateEvent = useAppStore((s) => s.updateEvent);
   const deleteEvent = useAppStore((s) => s.deleteEvent);
-  const registerForEvent = useAppStore((s) => s.registerForEvent);
-  const registrations = useAppStore((s) => s.registrations);
+
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState({ name: "", date: "", venue: "", capacity: "" });
@@ -142,31 +141,6 @@ const Events = () => {
                       </Button>
                     </div>
                   )}
-                  {currentUser?.role === "Student" && (() => {
-                    const isRegistered = registrations.some(
-                      (r) => r.studentId === currentUser.id && r.eventId === event.id
-                    );
-                    return isRegistered ? (
-                      <div className="flex items-center gap-2 pt-2 text-sm text-green-600">
-                        <CheckCircle className="w-4 h-4" /> Registered
-                      </div>
-                    ) : (
-                      <Button
-                        size="sm"
-                        className="mt-2 gradient-accent text-accent-foreground hover:opacity-90 transition-opacity"
-                        onClick={() => {
-                          const regId = registerForEvent(event.id);
-                          if (regId) {
-                            toast.success(`Registered! Your ID: ${regId}`);
-                          } else {
-                            toast.error("Already registered for this event");
-                          }
-                        }}
-                      >
-                        <Ticket className="w-3.5 h-3.5 mr-1" /> Register
-                      </Button>
-                    );
-                  })()}
                 </CardContent>
               </Card>
             ))}
