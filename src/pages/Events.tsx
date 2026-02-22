@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, MapPin, CalendarDays, Users } from "lucide-react";
+import { Plus, Pencil, Trash2, MapPin, CalendarDays, Users, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 const Events = () => {
@@ -15,6 +15,8 @@ const Events = () => {
   const createEvent = useAppStore((s) => s.createEvent);
   const updateEvent = useAppStore((s) => s.updateEvent);
   const deleteEvent = useAppStore((s) => s.deleteEvent);
+  const registerForEvent = useAppStore((s) => s.registerForEvent);
+  const isRegisteredForEvent = useAppStore((s) => s.isRegisteredForEvent);
 
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
@@ -139,6 +141,27 @@ const Events = () => {
                       <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={() => handleDelete(event.id)}>
                         <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete
                       </Button>
+                    </div>
+                  )}
+                  {currentUser?.role === "Student" && (
+                    <div className="pt-2">
+                      {isRegisteredForEvent(event.id) ? (
+                        <div className="flex items-center gap-2 text-sm text-success font-medium">
+                          <CheckCircle2 className="w-4 h-4" /> Registered
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="gradient-accent text-accent-foreground hover:opacity-90 transition-opacity"
+                          onClick={() => {
+                            const regId = registerForEvent(event.id);
+                            if (regId) toast.success(`Registered! Your ID: ${regId}`);
+                            else toast.error("Already registered");
+                          }}
+                        >
+                          Register
+                        </Button>
+                      )}
                     </div>
                   )}
                 </CardContent>
